@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <title>Pernod Ricard inventory</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0A0D12">
+<meta name="theme-color" content="#0C294E">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="robots" content="noindex, nofollow">
 <style>
-@font-face{font-family:Jost;src:url(fonts/jost.woff2) format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:"Public Sans";src:url(fonts/public.woff2) format("woff2");font-weight:100 900;font-display:swap}
-:root{--navy:#123F75;--sky:#76A0CD;--black:#0A0D12;--ink:#0A0D12;--soft:#2F3B4A;--line:#B9C6D6;--wash:#EAF1F8;--deep:#0C2C54;--g:max(16px,4vw);--d:Jost,"Century Gothic",Futura,Arial,sans-serif}
+@font-face{font-family:Philosopher;src:url(fonts/philosopher.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:"Noto Sans";src:url(fonts/noto.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--navy:#123F75;--sky:#76A8D3;--black:#0A0D12;--ink:#0A0D12;--soft:#2F3B4A;--line:#B9C6D6;--wash:#EAF1F8;--deep:#0C294E;--g:max(16px,4vw);--d:Philosopher,Optima,Candara,Arial,sans-serif;--cop:#CD7F3C}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;color-scheme:light;background:#fff;color:var(--ink);font:17px/1.5 "Public Sans",Arial,sans-serif;overflow-x:clip}
+body{margin:0;color-scheme:light;background:#fff;color:var(--ink);font:17px/1.5 "Noto Sans",Arial,sans-serif;overflow-x:clip}
 h1,h2,h3,p{margin:0}h1,h2,h3,.big{font-family:var(--d);line-height:1.08;text-wrap:balance}
 h2{font-size:clamp(26px,3vw,36px);font-weight:600}h3{font-size:20px;font-weight:600}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}
@@ -29,9 +29,9 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 <body>
 <div id="app" hidden>
 <style>
-.mast{background:var(--black);color:#fff;padding:env(safe-area-inset-top) var(--g) 0;display:flex;flex-wrap:wrap;align-items:center;gap:0 28px;border-bottom:4px solid var(--sky);position:sticky;top:0;z-index:9}
+.mast{background:var(--deep);color:#fff;padding:env(safe-area-inset-top) var(--g) 0;display:flex;flex-wrap:wrap;align-items:center;gap:0 28px;border-bottom:4px solid var(--cop);position:sticky;top:0;z-index:9}
 .mast b{font:600 24px/1 var(--d);padding:18px 0;white-space:nowrap}.wx{margin-left:auto;font-size:15px;text-align:right;line-height:1.35}.wx span{display:block}nav a i{font-style:normal;background:#fff;color:var(--navy);padding:0 7px;margin-left:7px;font-size:14px}
-nav{display:flex;overflow-x:auto;scrollbar-width:none}nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;font-size:16px;padding:18px 13px 14px;border-bottom:4px solid transparent}nav a:hover{background:var(--deep)}nav a.on{border-color:#fff;background:var(--navy)}
+nav{display:flex;overflow-x:auto;scrollbar-width:none}nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;font-size:16px;padding:18px 13px 14px;border-bottom:4px solid transparent}nav a:hover{background:var(--navy)}nav a.on{border-color:#fff;background:var(--navy)}
 @media(max-width:1240px){.mast b{padding:13px 0 7px;font-size:21px}nav{order:3;width:calc(100% + 2*var(--g));margin:0 calc(var(--g)*-1);padding:0 calc(var(--g) - 13px)}nav a{padding:11px 13px 9px}}
 </style>
 <header class="mast"><b>Pernod Ricard</b>
@@ -42,9 +42,9 @@ nav{display:flex;overflow-x:auto;scrollbar-width:none}nav a{flex:none;color:#fff
 <style>
 .hero{background:var(--navy);color:#fff;padding:clamp(24px,3.2vw,44px) var(--g) clamp(26px,3vw,40px)}
 .hero h1{font-size:clamp(32px,4.2vw,54px);font-weight:600;max-width:21em}.hero p{font-size:18px;margin-top:10px}
-.askbar{display:flex;margin-top:20px;max-width:900px}.askbar .in{height:60px;font-size:19px;border:0}.askbar .btn{min-height:60px;padding:0 30px;background:var(--black);border-color:var(--black);color:#fff;font-size:18px}.askbar .btn{flex:none}.askbar .mic{background:#fff;color:var(--navy);border-color:#fff;border-left:2px solid var(--line);padding:0 20px}.askbar .mic.on{background:var(--sky);color:var(--black)}@media(max-width:600px){.askbar .btn,.askbar .mic{padding:0 13px;font-size:16px}.askbar .in{padding:0 10px}.askbar .in{font-size:17px}}.askbar .btn:hover{background:var(--sky);border-color:var(--sky);color:var(--black)}
+.askbar{display:flex;margin-top:20px;max-width:900px}.askbar .in{height:60px;font-size:19px;border:0}.askbar .btn{min-height:60px;padding:0 30px;background:var(--black);border-color:var(--black);color:#fff;font-size:18px}.askbar .btn{flex:none}.askbar .mic{background:#fff;color:var(--navy);border-color:#fff;border-left:2px solid var(--line);padding:0 20px}.askbar .mic.on{background:var(--sky);color:var(--black)}@media(max-width:600px){.askbar .btn,.askbar .mic{padding:0 13px;font-size:16px}.askbar .in{padding:0 10px}.askbar .in{font-size:17px}}.askbar .btn:hover{background:var(--cop);border-color:var(--cop);color:var(--black)}
 .eg{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:8px}.eg button{color:#fff;font-weight:600;font-size:16px}
-#flow{margin-top:26px}#flow svg{display:block;width:100%}#flow text{font-family:"Public Sans",Arial,sans-serif;fill:#fff}.hit{cursor:pointer}.hit:hover path{fill:#fff}
+#flow{margin-top:26px}#flow svg{display:block;width:100%}#flow text{font-family:"Noto Sans",Arial,sans-serif;fill:#fff}.hit{cursor:pointer}.hit:hover path{fill:#fff}
 .lanes button{display:grid;grid-template-columns:1fr auto;gap:2px 14px;width:100%;border:0;background:none;color:#fff;text-align:left;padding:9px 0}.lanes i{grid-column:1/-1;height:14px;background:var(--sky)}.lanes h3{margin-top:14px}
 </style>
 <div class="hero"><h1 id="h1">Loading your inventory</h1><p id="brief">&nbsp;</p>
@@ -64,12 +64,12 @@ nav{display:flex;overflow-x:auto;scrollbar-width:none}nav a{flex:none;color:#fff
 <div class="kinds" id="kinds"></div>
 <div class="band"><div class="head"><h2>What is on the floor</h2><p class="key"><span>here up to a year</span><span>here over a year</span><span>Each block is 10 pallets</span></p></div><div class="shelf" id="shelf"></div></div>
 <style>
-.two{background:var(--black);color:#fff;display:grid;grid-template-columns:3fr 2fr;gap:36px clamp(28px,5vw,80px)}.two .link{color:#fff}
-.wk{display:grid;grid-template-columns:repeat(13,1fr);gap:6px;margin-top:18px}.wk button{border:0;background:none;color:#fff;padding:0;display:grid;grid-template-rows:170px auto 70px;font-size:13px;text-align:center}.wk span{display:flex;flex-direction:column;justify-content:flex-end}.wk span:last-child{justify-content:flex-start}.wk i{display:block;background:var(--sky)}.wk span:last-child i{background:#fff}.wk em{font-style:normal;border-block:1px solid #5B6778;padding:4px 0;white-space:nowrap}.wk button:hover i{opacity:.8}
+.two{background:var(--deep);color:#fff;display:grid;grid-template-columns:3fr 2fr;gap:36px clamp(28px,5vw,80px)}.two .link{color:#fff}
+.wk{display:grid;grid-template-columns:repeat(13,1fr);gap:6px;margin-top:18px}.wk button{border:0;background:none;color:#fff;padding:0;display:grid;grid-template-rows:170px auto 70px;font-size:13px;text-align:center}.wk span{display:flex;flex-direction:column;justify-content:flex-end}.wk span:last-child{justify-content:flex-start}.wk i{display:block;background:var(--sky)}.wk span:last-child i{background:var(--cop)}.wk em{font-style:normal;border-block:1px solid #5B6778;padding:4px 0;white-space:nowrap}.wk button:hover i{opacity:.8}
 .ages button{display:grid;grid-template-columns:8.5em 1fr 3.4em;gap:12px;align-items:center;width:100%;border:0;background:none;color:#fff;text-align:left;padding:7px 0}.ages i{display:block;height:24px;background:var(--sky)}.ages b{text-align:right}
 @media(max-width:860px){.two{grid-template-columns:1fr}.wk{gap:3px}.wk em{font-size:0}.wk button:nth-child(4n+1) em{font-size:13px;text-align:left}.wk button:last-child em{direction:rtl}}
 </style>
-<div class="band two"><div><h2>Pallets in and out by week</h2><p style="margin-top:6px">Blue came in. White went to the plant. Select a week to see its loads.</p><div class="wk" id="weeks"></div></div>
+<div class="band two"><div><h2>Pallets in and out by week</h2><p style="margin-top:6px">Blue came in. Copper went to the plant. Select a week to see its loads.</p><div class="wk" id="weeks"></div></div>
 <div><h2>How long it has been here</h2><div class="ages" id="ages" style="margin-top:18px"></div></div></div>
 </section>
 
@@ -107,7 +107,7 @@ table{border-collapse:collapse;width:100%;font-size:16px}th{background:var(--nav
 
 <section id="p-loads" hidden>
 <style>
-.ld{border-top:2px solid var(--black)}.ld summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:6.5em 5em minmax(0,1.4fr) minmax(0,1.6fr) 7em;gap:4px 18px;padding:14px 0;align-items:baseline}.ld summary::-webkit-details-marker{display:none}.ld summary:hover{background:var(--wash)}.ld b{font-size:18px}.dir{font-weight:700;padding:2px 10px;text-align:center;background:var(--sky)}.dir.o{background:var(--black);color:#fff}.ld .in2{padding:2px 0 24px}.ld dl{display:flex;flex-wrap:wrap;gap:6px 34px;margin:0 0 14px}.ld .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 16px}.ld .bar label{font-weight:600;display:flex;gap:8px;align-items:center}.ld .bar .in{width:auto;height:46px}.ld .bar .btn{padding:0 16px}.ld dt{font-size:15px}.ld dd{margin:0;font-weight:700}
+.ld{border-top:2px solid var(--black)}.ld summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:6.5em 5em minmax(0,1.4fr) minmax(0,1.6fr) 7em;gap:4px 18px;padding:14px 0;align-items:baseline}.ld summary::-webkit-details-marker{display:none}.ld summary:hover{background:var(--wash)}.ld b{font-size:18px}.dir{font-weight:700;padding:2px 10px;text-align:center;background:var(--sky)}.dir.o{background:var(--cop)}.ld .in2{padding:2px 0 24px}.ld dl{display:flex;flex-wrap:wrap;gap:6px 34px;margin:0 0 14px}.ld .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 16px}.ld .bar label{font-weight:600;display:flex;gap:8px;align-items:center}.ld .bar .in{width:auto;height:46px}.ld .bar .btn{padding:0 16px}.ld dt{font-size:15px}.ld dd{margin:0;font-weight:700}
 @media(max-width:760px){.ld summary{grid-template-columns:auto auto 1fr}.ld summary>:nth-child(3),.ld summary>:nth-child(4){grid-column:1/-1}.ld summary>:nth-child(5){grid-column:3;grid-row:1;text-align:right}}
 </style>
 <div class="band"><div class="head"><h2>Loads in and out</h2><p id="loadsNote"></p></div><div class="chips" id="loadChips"></div><input class="in" id="lq" type="search" autocomplete="off" data-1p-ignore data-lpignore="true" data-nofill aria-label="Search loads" placeholder="Trailer, seal, reference, carrier, item or lot" style="max-width:640px"><p class="sum" id="loadSum" style="margin-top:16px"></p><div id="loadList"></div></div>
@@ -115,9 +115,9 @@ table{border-collapse:collapse;width:100%;font-size:16px}th{background:var(--nav
 
 <section id="p-calendar" hidden>
 <style>
-.mnav{display:flex;gap:10px}.months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;margin:22px 0 38px}.months h3{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.months h3 span{font:16px "Public Sans",Arial,sans-serif}
-.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:10px;font-size:15px}.cal>*{height:68px;padding:4px 5px;border:0;text-align:left}.cal .d{height:auto;font-weight:600}.cal .x{background:#F1F4F8}.cal button{background:var(--wash);display:flex;flex-direction:column;gap:2px;line-height:1.15;border-radius:0}.cal button:hover{box-shadow:inset 0 0 0 2px var(--navy)}.cal button b{display:block;align-self:stretch;text-align:right;padding:0 4px;font:600 17px/1.25 var(--d);background:var(--sky)}.cal button b.o{background:var(--black);color:#fff}.cal button b.q{background:#fff;color:var(--navy);box-shadow:inset 0 0 0 2px var(--navy);font-size:15px}.cal .sel{box-shadow:inset 0 0 0 3px var(--black)}.cal .now>span{font-weight:700;text-decoration:underline;text-underline-offset:3px}
-.ckey{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:16px;margin-top:8px}.ckey b{padding:0 9px;margin-right:7px;background:var(--sky);font-weight:600}.ckey b.o{background:var(--black);color:#fff}.ckey b.q{background:#fff;box-shadow:inset 0 0 0 2px var(--navy)}
+.mnav{display:flex;gap:10px}.months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;margin:22px 0 38px}.months h3{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.months h3 span{font:16px "Noto Sans",Arial,sans-serif}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:10px;font-size:15px}.cal>*{height:68px;padding:4px 5px;border:0;text-align:left}.cal .d{height:auto;font-weight:600}.cal .x{background:#F1F4F8}.cal button{background:var(--wash);display:flex;flex-direction:column;gap:2px;line-height:1.15;border-radius:0}.cal button:hover{box-shadow:inset 0 0 0 2px var(--navy)}.cal button b{display:block;align-self:stretch;text-align:right;padding:0 4px;font:700 15px/1.35 "Noto Sans",Arial,sans-serif;background:var(--sky)}.cal button b.o{background:var(--cop)}.cal button b.q{background:#fff;color:var(--navy);box-shadow:inset 0 0 0 2px var(--navy);font-size:15px}.cal .sel{box-shadow:inset 0 0 0 3px var(--black)}.cal .now>span{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.ckey{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:16px;margin-top:8px}.ckey b{padding:0 9px;margin-right:7px;background:var(--sky);font-weight:600}.ckey b.o{background:var(--cop)}.ckey b.q{background:#fff;box-shadow:inset 0 0 0 2px var(--navy)}
 @media(max-width:1100px){.months{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}}@media(max-width:700px){.months{display:flex;flex-direction:column-reverse}.cal>*{height:62px;padding:3px}.cal button b{font-size:15px;padding:0 3px}}
 </style>
 <div class="band"><div class="head"><div><h2>What moved, and when</h2><p class="ckey"><span><b>28</b>pallets in</span><span><b class="o">26</b>pallets to the plant</span><span><b class="q">Due</b>load you requested</span></p></div><div class="mnav"><button class="btn" id="mPrev">Earlier</button><button class="btn" id="mNext">Later</button></div></div>
@@ -148,7 +148,7 @@ table{border-collapse:collapse;width:100%;font-size:16px}th{background:var(--nav
 
 <section id="p-users" hidden><div class="band"><div class="head"><h2>Users</h2><button class="btn p" id="userAddBtn">Add a user</button></div><div class="scroll"><table class="stack" id="userTable"><thead><tr><th><span>Name</span></th><th><span>Role</span></th><th><span>Status</span></th><th><span>Last sign-in</span></th><th><span>Added</span></th><th><span></span></th></tr></thead><tbody></tbody></table></div><h2 style="margin:40px 0 16px">Recent activity</h2><p style="margin-bottom:14px">Includes every question asked, typed or spoken.</p><div class="scroll"><table class="stack" id="actTable"><thead><tr><th><span>When</span></th><th><span>Who</span></th><th><span>What</span></th></tr></thead><tbody></tbody></table></div></div></section>
 </main>
-<footer style="background:var(--navy);color:#fff;padding:26px var(--g) max(26px,env(safe-area-inset-bottom));font-size:16px;display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between"><p id="foot"></p><p><span id="userName"></span> <button class="link" id="logoutBtn" style="color:#fff;padding:0 0 0 10px">Sign out</button></p></footer>
+<footer style="background:var(--deep);color:#fff;border-top:4px solid var(--cop);padding:26px var(--g) max(26px,env(safe-area-inset-bottom));font-size:16px;display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between"><p id="foot"></p><p><span id="userName"></span> <button class="link" id="logoutBtn" style="color:#fff;padding:0 0 0 10px">Sign out</button></p></footer>
 </div>
 <style>
 .vbar{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;width:min(720px,calc(100vw - 24px));display:flex;align-items:center;gap:18px;background:var(--black);border:2px solid var(--sky);color:#fff;padding:16px 20px}.vbar div{flex:1}.vbar strong{display:block;color:var(--sky);font-size:15px}.vbar span{display:block;font-size:20px;line-height:1.3;max-height:5.2em;overflow:auto;overflow-wrap:anywhere}.vbar .btn{background:none;border-color:#fff;color:#fff;flex:none}.vbar .btn:hover{background:#fff;color:var(--black)}
@@ -156,7 +156,7 @@ table{border-collapse:collapse;width:100%;font-size:16px}th{background:var(--nav
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--black);color:#fff;padding:14px 20px;z-index:50;max-width:calc(100vw - 32px);border:2px solid var(--sky)}
 .modal{position:fixed;inset:0;background:rgba(10,13,18,.7);z-index:40;display:grid;place-items:center;padding:16px;overflow:auto}.modal>div{background:#fff;width:min(560px,100%);padding:24px;border-top:6px solid var(--navy)}.modal .mb{margin:14px 0 20px}.field{margin-top:14px}.field label{font-weight:600;display:block;margin-bottom:5px}.field input,.field select,.field textarea{height:48px;width:100%;border:2px solid var(--navy);padding:0 12px;background:#fff;border-radius:0}.field textarea{height:90px;padding:10px 12px}.hint{font-size:15px;margin-top:5px}.msg{color:#A3142B;font-weight:600;margin-top:12px}.modal .row{justify-content:flex-end}.btn.small{min-height:44px;padding:0 12px}.user-actions{display:flex;flex-wrap:wrap;gap:6px}.btn.primary{background:var(--navy);color:#fff}.btn.danger{background:#A3142B;border-color:#A3142B;color:#fff}
 .rq{border-top:2px solid var(--black);padding:16px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px}.rq b{font-size:19px;white-space:nowrap}.rq em{font-style:normal;font-weight:700;padding:3px 10px;background:var(--sky);margin-left:8px;white-space:nowrap}.rq em.w{background:var(--black);color:#fff}@media(max-width:700px){.rq{grid-template-columns:1fr}}
-.login{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:1.2fr 1fr}.login .a{background:var(--navy);color:#fff;padding:clamp(28px,5vw,72px);display:flex;flex-direction:column;justify-content:space-between;gap:28px}.login .a b{font:600 clamp(40px,5.4vw,76px)/1 var(--d)}.login .a p{font-size:20px;margin-top:14px}.shelfart{display:flex;align-items:end;gap:clamp(4px,1.4vw,20px);border-bottom:6px solid var(--black)}.shelfart svg{width:0;flex:1;height:auto;max-width:130px}.login .b{display:grid;place-content:center;padding:32px}.login form{width:min(360px,calc(100vw - 64px))}.login .in{height:60px;font-size:26px;letter-spacing:.3em;margin:8px 0 12px}.login .btn{width:100%;min-height:56px;font-size:18px}.pm-user{position:absolute;left:-9999px}
+.login{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:1.2fr 1fr}.login .a{background:var(--navy);color:#fff;padding:clamp(28px,5vw,72px);display:flex;flex-direction:column;justify-content:space-between;gap:28px}.login .a b{font:600 clamp(40px,5.4vw,76px)/1 var(--d)}.login .a p{font-size:20px;margin-top:14px}.login .a{background:linear-gradient(var(--deep),var(--navy))}.shelfart{display:flex;align-items:end;gap:clamp(4px,1.4vw,20px);border-bottom:6px solid var(--cop)}.shelfart svg{width:0;flex:1;height:auto;max-width:130px}.login .b{display:grid;place-content:center;padding:32px}.login form{width:min(360px,calc(100vw - 64px))}.login .in{height:60px;font-size:26px;letter-spacing:.3em;margin:8px 0 12px}.login .btn{width:100%;min-height:56px;font-size:18px}.pm-user{position:absolute;left:-9999px}
 @media(max-width:800px){.login{grid-template-columns:1fr;grid-template-rows:auto 1fr}.login .a{padding-top:max(28px,env(safe-area-inset-top))}.login .b{place-content:start center}}
 </style>
 <main class="login" id="login" hidden><div class="a"><div><b>Pernod Ricard</b><p>Your inventory at Logistics Warehouse, Fort Smith</p></div><div class="shelfart" id="loginArt"></div></div>

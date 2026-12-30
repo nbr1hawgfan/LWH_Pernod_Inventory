@@ -37,7 +37,11 @@ Trailer and seal come from `load_details`, which only keeps recent loads.
 ## Changing it
 Raise the version in `sw.js` with every change, then push to `main`. A new web address has to be added to `ALLOWED` in `pernod-app`.
 
+## Look
+Colors sampled from Pernod Ricard USA's site: navy `#0C294E`, copper `#CD7F3C`, plus logo blues `#123F75` / `#76A8D3`. Blue = came in, copper = went to the plant. Fonts: Philosopher (closest open font to their headlines) and Noto Sans. Their logo is not used; add it only from a file they supply.
+
 ## Version
+1.2.0 (2026-12-29): matched to Pernod Ricard USA's site.
 1.1.1 (2026-12-29): works at pernod.logisticswarehouse.net; all calls go through `pernod-app`.
 1.1.0 (2026-12-29): every pallet on a load with its bay, printable packing list and pull list, Calendar, Warehouse Tools.
 1.0.0 (2026-12-29): first version.
