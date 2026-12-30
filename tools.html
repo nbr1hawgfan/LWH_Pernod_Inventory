@@ -56,6 +56,8 @@ nav{display:flex;overflow-x:auto;scrollbar-width:none}nav a{flex:none;color:#fff
       <div class="card no-print" style="margin-bottom:16px"><h2>Warehouse Tools <button type="button" id="utilClearActive" class="ghost" style="font-size:.6em;vertical-align:middle;margin-left:10px">Clear This Tool</button></h2><p class="hint">Calculators, converters and planners for the warehouse floor. Nothing here touches your inventory; notes and saved profiles stay on this device. "Clear This Tool" resets whichever tool is open.</p>
         <div class="segmented" id="utilTabs">
           <button type="button" class="seg active" data-util="spirits">Spirits Calculator</button>
+          <button type="button" class="seg" data-util="bottling">Bottling Run</button>
+          <button type="button" class="seg" data-util="julian">Julian Date</button>
           <button type="button" class="seg" data-util="forklift">Forklift Inspection</button>
           <button type="button" class="seg" data-util="loadplan">Trailer Planner</button>
           <button type="button" class="seg" data-util="calc">Calculator</button>
@@ -97,6 +99,34 @@ nav{display:flex;overflow-x:auto;scrollbar-width:none}nav a{flex:none;color:#fff
         </div>
         <div class="sp-out" id="spOut"></div>
         <p class="hint">Proof gallons = US gallons &times; proof &divide; 100. For planning, not for tax filing.</p>
+      </div>
+
+      <div id="utilBottling" class="card util-panel no-print" hidden>
+        <h3>Bottling Run Planner</h3>
+        <p class="hint">From gallons in the tank to bottles, cases, pallets, packaging and hours on the line.</p>
+        <div class="grid-3">
+          <label>Gallons in the tank (US)<input id="btGal" inputmode="decimal" placeholder="e.g. 5000"></label>
+          <label>Bottle size (mL)<input id="btMl" inputmode="decimal" value="750"></label>
+          <label>Bottles per case<input id="btPer" inputmode="numeric" value="12"></label>
+          <label>Cases per pallet<input id="btPal" inputmode="numeric" value="60"></label>
+          <label>Product loss %<input id="btLoss" inputmode="decimal" value="1"></label>
+          <label>Extra packaging %<input id="btExtra" inputmode="decimal" value="2"></label>
+          <label>Bottles per minute<input id="btBpm" inputmode="numeric" placeholder="e.g. 200"></label>
+          <label>Line running %<input id="btEff" inputmode="decimal" value="85"></label>
+        </div>
+        <div class="sp-out" id="btOut"></div>
+        <p class="hint">Loss, extra packaging and line running are starting points. Change them to match the line. Only full cases are counted.</p>
+      </div>
+
+      <div id="utilJulian" class="card util-panel no-print" hidden>
+        <h3>Julian Date Converter</h3>
+        <p class="hint">Turns a calendar date into a Julian code, or a code back into a date.</p>
+        <div class="grid-2">
+          <label>Calendar date<input id="juDate" type="date"></label>
+          <label>Julian code<input id="juCode" inputmode="numeric" placeholder="e.g. 6363, 26363 or 2026363"></label>
+        </div>
+        <div class="sp-out" id="juOut"></div><p id="juBack" style="font-size:20px;font-weight:600"></p>
+        <p class="hint">Codes can be YDDD, YYDDD or YYYYDDD. For YDDD, the latest year that is not in the future is used.</p>
       </div>
 
       <div id="utilForklift" class="card util-panel no-print" hidden>

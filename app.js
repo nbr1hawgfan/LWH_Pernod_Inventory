@@ -105,11 +105,12 @@
   }
   let keep = [];
   function ask(q, how) {
-    q = q.trim(); if (!q || !B) return null; const a = Brain.ask(q, B); app("note", { kind: a.none ? "miss" : how || "ask", what: q }).catch(() => {}); if (how !== "voice" && window.Voice) window.Voice.off(); keep = [a]; $("askQ").value = q;
+    q = q.trim(); if (!q || !B) return null; const a = Brain.ask(q, B); dispatchEvent(new Event("wheel")); app("note", { kind: a.none ? "miss" : how || "ask", what: q }).catch(() => {}); if (how !== "voice" && window.Voice) window.Voice.off(); keep = [a]; $("askQ").value = q;
     const mx = a.bars ? Math.max(...a.bars.map((b) => b[1])) : 1;
-    $("answers").innerHTML = `<article class="ans"><p class="q">${esc(q)}</p>${a.big ? `<p class="big">${esc(a.big)}</p>` : ""}<p class="say">${esc(a.say)}</p>${a.more ? `<p class="m">${esc(a.more)}</p>` : ""}${a.bars && a.bars.length > 1 ? `<div class="bars">${a.bars.map((b) => `<div><span>${esc(b[0])}</span><i style="width:${(b[1] / mx) * 100}%"></i><b>${nf(b[1])}</b></div>`).join("")}</div>` : ""}${a.loads && a.loads.length ? `<div style="margin-top:24px">${a.loads.slice(0, 8).map((l) => loadRow(l)).join("")}${a.loads.length > 8 ? `<p class="sum" style="margin-top:12px">And ${a.loads.length - 8} more on the Loads page.</p>` : ""}</div>` : ""}${a.inv && a.inv.length ? `<div class="row" style="margin-top:20px"><button class="btn p" id="seeInv">See ${a.inv.length === 1 ? "this pallet" : `these ${nf(a.inv.length)} pallets`}</button></div>` : ""}${a.read ? `<p class="rd">${esc(a.read)}</p>` : ""}</article>`;
+    $("answers").innerHTML = `<article class="ans"><div class="top"><p class="q">${esc(q)}</p><button class="btn" data-clr>Clear</button></div>${a.big ? `<p class="big">${esc(a.big)}</p>` : ""}<p class="say">${esc(a.say)}</p>${a.more ? `<p class="m">${esc(a.more)}</p>` : ""}${a.bars && a.bars.length > 1 ? `<div class="bars">${a.bars.map((b) => `<div><span>${esc(b[0])}</span><i style="width:${(b[1] / mx) * 100}%"></i><b>${nf(b[1])}</b></div>`).join("")}</div>` : ""}${a.loads && a.loads.length ? `<div style="margin-top:24px">${a.loads.slice(0, 8).map((l) => loadRow(l)).join("")}${a.loads.length > 8 ? `<p class="sum" style="margin-top:12px">And ${a.loads.length - 8} more on the Loads page.</p>` : ""}</div>` : ""}${a.inv && a.inv.length ? `<div class="row" style="margin-top:20px"><button class="btn p" id="seeInv">See ${a.inv.length === 1 ? "this pallet" : `these ${nf(a.inv.length)} pallets`}</button></div>` : ""}${a.read ? `<p class="rd">${esc(a.read)}</p>` : ""}</article>`;
     go("ask"); return a;
   }
+  function clearAsk() { keep = []; $("answers").innerHTML = ""; $("askQ").value = $("homeQ").value = ""; if (window.Voice) window.Voice.off(); }
   window.Hub = { ask: (q) => ask(q, "voice") };
 
   /* ---------- inventory ---------- */
@@ -255,6 +256,17 @@
   $("q").oninput = (e) => { F.q = e.target.value; F.p = 0; inventory(); }; $("fk").onchange = (e) => { F.k = e.target.value; F.p = 0; inventory(); }; $("fa").onchange = (e) => { F.a = e.target.value; F.p = 0; inventory(); };
   $("clr").onclick = () => setInv({}); $("prev").onclick = () => { F.p--; inventory(); }; $("next").onclick = () => { F.p++; inventory(); };
   $("csv").onclick = excel;
+  $("lClr").onclick = () => setLoads({}); $("cClr").onclick = () => { Object.assign(CAL, { q: "", dir: "", mo: 0, sel: "" }); $("cq").value = ""; calendar(); };
+  $("refresh").onclick = async () => { await load(); if (B) toast("Inventory is up to date."); };
+  /* 3 minutes without a touch: the last question and searches clear, ready for the next person. A load being built stays. */
+  const IDLE = 3 * 60000; let touched = Date.now(); ["pointerdown", "keydown", "wheel", "touchmove"].forEach((k) => addEventListener(k, () => (touched = Date.now()), { passive: true }));
+  setInterval(() => {
+    if (!B || Date.now() - touched < IDLE || !$("voiceBar").hidden || !$("modal").hidden) return; touched = Date.now();
+    if (keep.length || $("askQ").value || $("homeQ").value) clearAsk();
+    if (F.q || F.k || F.a || F.set) { Object.assign(F, { q: "", k: "", a: "", set: null, p: 0 }); $("q").value = $("fk").value = $("fa").value = ""; inventory(); }
+    if (L.q || L.a || L.dir || L.from) { Object.assign(L, { a: "", b: "", dir: "", from: "", q: "", say: "" }); $("lq").value = ""; loads(); }
+    if (CAL.q || CAL.dir) $("cClr").onclick();
+  }, 5000);
   $("lq").oninput = (e) => { L.q = e.target.value; loads(); }; $("rItem").onchange = have; $("rAdd").onclick = () => addReq($("rItem").value); $("bayB").onchange = (e) => { bb = e.target.value; bays(); };
   $("rLines").onchange = (e) => { if (e.target.dataset.ln) setN(+e.target.dataset.ln, +e.target.value); };
   $("rPrint").onclick = () => { if (!R.length) return toast("Add a product to the load first."); const rows = R.flatMap((x) => byItem.get(x.i).slice(0, x.n)).sort((x, y) => (x.bay < y.bay ? -1 : x.bay > y.bay ? 1 : x.id - y.id)); printOut("Pull list", `<div class="ph"><div><h1>Pull list</h1>Pernod Ricard, stored at Logistics Warehouse, Inc.</div><div><strong>Needed ${$("rDate").value ? fd($("rDate").value) : "date open"}</strong><br>Oldest pallets first, in bay order</div></div>${$("rNote").value ? `<p>Note: ${esc($("rNote").value)}</p>` : ""}${pTable("Bay", rows)}${pSum(rows)}<div class="sg"><span>Pulled by</span><span>Date and time</span></div>`); };
@@ -264,7 +276,7 @@
   document.addEventListener("toggle", (e) => { const d = e.target; if (!d.open || d.lastElementChild.innerHTML) return; if (d.matches(".prod")) lots(d); if (d.matches(".ld")) loadDet(d); }, true);
   document.addEventListener("click", (e) => {
     const t = e.target.closest("button,[data-loads]"); if (!t) return; const d = t.dataset;
-    if (d.ask) ask(d.ask); else if (t.id === "seeInv") setInv({ set: keep[0].inv });
+    if (d.ask) ask(d.ask); else if ("clr" in d) { clearAsk(); scrollTo(0, 0); } else if (t.id === "seeInv") setInv({ set: keep[0].inv });
     else if (d.pk) packing(d.pk); else if (d.px) packXl(d.px); else if ("cd" in d) { CAL.dir = d.cd; calendar(); } else if (d.cal) { CAL.sel = d.cal; calendar(); $("dayBox").scrollIntoView({ block: "nearest" }); }
     else if (d.kind) setInv({ k: d.kind }); else if (d.brand) { pb = d.brand; products(); go("products"); } else if ("pb" in d) { pb = d.pb; products(); }
     else if (d.age) setInv({ a: d.age }); else if (d.week) { const [a, b] = d.week.split("|"); setLoads({ a, b, say: `Week of ${short(a)}` }); }

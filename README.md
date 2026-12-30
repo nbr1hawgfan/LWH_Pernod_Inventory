@@ -14,7 +14,7 @@ Live at https://pernod.logisticswarehouse.net (GitHub Pages custom domain, DNS i
 | Calendar | Pallets in and out by day, requested loads due, loads for the day |
 | Request a load | Plant picks pallets and a date; LWH confirms or suggests another date. Oldest pallets are listed to pull |
 | Bays | Pallets per bay |
-| Tools (`tools.html`) | The Warehouse Toolkit calculators, forklift inspection, trailer planner, plus a Spirits Calculator. No inventory on that page |
+| Tools (`tools.html`) | The Warehouse Toolkit calculators, forklift inspection, trailer planner, plus a Spirits Calculator, Bottling Run Planner and Julian Date Converter (`tools/spirits.js`). No inventory on that page |
 | Users | Admins: add people, roles, PINs, recent activity (includes every question asked) |
 
 ## Item types (front of the item number, `kindOf` in `brain.js`)
@@ -41,6 +41,7 @@ Raise the version in `sw.js` with every change, then push to `main`. A new web a
 Colors sampled from Pernod Ricard USA's site: navy `#0C294E`, copper `#CD7F3C`, plus logo blues `#123F75` / `#76A8D3`. Blue = came in, copper = went to the plant. Fonts: Philosopher (closest open font to their headlines) and Noto Sans. Their logo is not used; add it only from a file they supply.
 
 ## Version
+1.3.0 (2026-12-29): Clear and Refresh buttons; questions and searches clear after 3 minutes without a touch; Bottling Run and Julian Date tools.
 1.2.0 (2026-12-29): matched to Pernod Ricard USA's site.
 1.1.1 (2026-12-29): works at pernod.logisticswarehouse.net; all calls go through `pernod-app`.
 1.1.0 (2026-12-29): every pallet on a load with its bay, printable packing list and pull list, Calendar, Warehouse Tools.
