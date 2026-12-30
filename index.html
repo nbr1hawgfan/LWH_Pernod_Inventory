@@ -32,10 +32,10 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .mast{background:var(--black);color:#fff;padding:env(safe-area-inset-top) var(--g) 0;display:flex;flex-wrap:wrap;align-items:center;gap:0 28px;border-bottom:4px solid var(--sky);position:sticky;top:0;z-index:9}
 .mast b{font:600 24px/1 var(--d);padding:18px 0;white-space:nowrap}.wx{margin-left:auto;font-size:15px;text-align:right;line-height:1.35}.wx span{display:block}nav a i{font-style:normal;background:#fff;color:var(--navy);padding:0 7px;margin-left:7px;font-size:14px}
 nav{display:flex;overflow-x:auto;scrollbar-width:none}nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;font-size:16px;padding:18px 13px 14px;border-bottom:4px solid transparent}nav a:hover{background:var(--deep)}nav a.on{border-color:#fff;background:var(--navy)}
-@media(max-width:940px){.mast b{padding:13px 0 7px;font-size:21px}nav{order:3;width:calc(100% + 2*var(--g));margin:0 calc(var(--g)*-1);padding:0 calc(var(--g) - 13px)}nav a{padding:11px 13px 9px}}
+@media(max-width:1240px){.mast b{padding:13px 0 7px;font-size:21px}nav{order:3;width:calc(100% + 2*var(--g));margin:0 calc(var(--g)*-1);padding:0 calc(var(--g) - 13px)}nav a{padding:11px 13px 9px}}
 </style>
 <header class="mast"><b>Pernod Ricard</b>
-<nav aria-label="Pages"><a href="#home">Home</a><a href="#ask">Ask</a><a href="#inventory">Inventory</a><a href="#products">Products</a><a href="#loads">Loads</a><a href="#request">Request a load</a><a href="#bays">Bays</a><a href="#users" id="usersTab" hidden>Users</a></nav><div class="wx"><time id="clock"></time><span id="wx"></span></div></header>
+<nav aria-label="Pages"><a href="#home">Home</a><a href="#ask">Ask</a><a href="#inventory">Inventory</a><a href="#products">Products</a><a href="#loads">Loads</a><a href="#calendar">Calendar</a><a href="#request">Request a load</a><a href="#bays">Bays</a><a href="tools.html">Tools</a><a href="#users" id="usersTab" hidden>Users</a></nav><div class="wx"><time id="clock"></time><span id="wx"></span></div></header>
 <main>
 
 <section id="p-home">
@@ -107,10 +107,22 @@ table{border-collapse:collapse;width:100%;font-size:16px}th{background:var(--nav
 
 <section id="p-loads" hidden>
 <style>
-.ld{border-top:2px solid var(--black)}.ld summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:6.5em 5em minmax(0,1.4fr) minmax(0,1.6fr) 7em;gap:4px 18px;padding:14px 0;align-items:baseline}.ld summary::-webkit-details-marker{display:none}.ld summary:hover{background:var(--wash)}.ld b{font-size:18px}.dir{font-weight:700;padding:2px 10px;text-align:center;background:var(--sky)}.dir.o{background:var(--black);color:#fff}.ld .in2{padding:2px 0 24px}.ld dl{display:flex;flex-wrap:wrap;gap:6px 34px;margin:0 0 14px}.ld dt{font-size:15px}.ld dd{margin:0;font-weight:700}
+.ld{border-top:2px solid var(--black)}.ld summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:6.5em 5em minmax(0,1.4fr) minmax(0,1.6fr) 7em;gap:4px 18px;padding:14px 0;align-items:baseline}.ld summary::-webkit-details-marker{display:none}.ld summary:hover{background:var(--wash)}.ld b{font-size:18px}.dir{font-weight:700;padding:2px 10px;text-align:center;background:var(--sky)}.dir.o{background:var(--black);color:#fff}.ld .in2{padding:2px 0 24px}.ld dl{display:flex;flex-wrap:wrap;gap:6px 34px;margin:0 0 14px}.ld .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 16px}.ld .bar label{font-weight:600;display:flex;gap:8px;align-items:center}.ld .bar .in{width:auto;height:46px}.ld .bar .btn{padding:0 16px}.ld dt{font-size:15px}.ld dd{margin:0;font-weight:700}
 @media(max-width:760px){.ld summary{grid-template-columns:auto auto 1fr}.ld summary>:nth-child(3),.ld summary>:nth-child(4){grid-column:1/-1}.ld summary>:nth-child(5){grid-column:3;grid-row:1;text-align:right}}
 </style>
 <div class="band"><div class="head"><h2>Loads in and out</h2><p id="loadsNote"></p></div><div class="chips" id="loadChips"></div><input class="in" id="lq" type="search" autocomplete="off" data-1p-ignore data-lpignore="true" data-nofill aria-label="Search loads" placeholder="Trailer, seal, reference, carrier, item or lot" style="max-width:640px"><p class="sum" id="loadSum" style="margin-top:16px"></p><div id="loadList"></div></div>
+</section>
+
+<section id="p-calendar" hidden>
+<style>
+.mnav{display:flex;gap:10px}.months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;margin:22px 0 38px}.months h3{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.months h3 span{font:16px "Public Sans",Arial,sans-serif}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:10px;font-size:15px}.cal>*{height:68px;padding:4px 5px;border:0;text-align:left}.cal .d{height:auto;font-weight:600}.cal .x{background:#F1F4F8}.cal button{background:var(--wash);display:flex;flex-direction:column;gap:2px;line-height:1.15;border-radius:0}.cal button:hover{box-shadow:inset 0 0 0 2px var(--navy)}.cal button b{display:block;align-self:stretch;text-align:right;padding:0 4px;font:600 17px/1.25 var(--d);background:var(--sky)}.cal button b.o{background:var(--black);color:#fff}.cal button b.q{background:#fff;color:var(--navy);box-shadow:inset 0 0 0 2px var(--navy);font-size:15px}.cal .sel{box-shadow:inset 0 0 0 3px var(--black)}.cal .now>span{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.ckey{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:16px;margin-top:8px}.ckey b{padding:0 9px;margin-right:7px;background:var(--sky);font-weight:600}.ckey b.o{background:var(--black);color:#fff}.ckey b.q{background:#fff;box-shadow:inset 0 0 0 2px var(--navy)}
+@media(max-width:1100px){.months{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}}@media(max-width:700px){.months{display:flex;flex-direction:column-reverse}.cal>*{height:62px;padding:3px}.cal button b{font-size:15px;padding:0 3px}}
+</style>
+<div class="band"><div class="head"><div><h2>What moved, and when</h2><p class="ckey"><span><b>28</b>pallets in</span><span><b class="o">26</b>pallets to the plant</span><span><b class="q">Due</b>load you requested</span></p></div><div class="mnav"><button class="btn" id="mPrev">Earlier</button><button class="btn" id="mNext">Later</button></div></div>
+<div class="row"><input class="in" id="cq" type="search" autocomplete="off" data-1p-ignore data-lpignore="true" data-nofill aria-label="Show days for one product" placeholder="Show days for one brand, item or lot" style="max-width:420px"><div class="chips" id="calDir" style="margin:0"></div></div>
+<div class="months" id="months"></div><div id="dayBox"></div></div>
 </section>
 
 <section id="p-request" hidden>
@@ -123,7 +135,7 @@ table{border-collapse:collapse;width:100%;font-size:16px}th{background:var(--nav
 <label class="f">Product<select class="in" id="rItem"></select></label><p id="rHave" style="margin-top:8px"></p><div class="row" style="margin-top:12px"><button class="btn p" id="rAdd">Add to load</button></div>
 <div id="rLines" style="margin-top:22px"></div>
 <label class="f">Needed at the plant<input class="in" id="rDate" type="date"></label><label class="f">Note<input class="in" id="rNote" type="text" autocomplete="off" placeholder="Line, shift or dock"></label></div>
-<div><h2 id="truckSay"></h2><div id="truck"></div><p id="truckNote" style="font-size:16px"></p><h3 style="margin:26px 0 10px">Pallets to pull, oldest first</h3><div class="scroll"><table class="stack" id="pull"></table></div><div class="row" style="margin-top:20px"><button class="btn p" id="rSend">Send request</button><button class="btn" id="rCopy">Copy pull list</button></div><p style="margin-top:12px;font-size:16px">Logistics Warehouse confirms the date or suggests another one. You will see it below.</p></div></div>
+<div><h2 id="truckSay"></h2><div id="truck"></div><p id="truckNote" style="font-size:16px"></p><h3 style="margin:26px 0 10px">Pallets to pull, oldest first</h3><div class="scroll"><table class="stack" id="pull"></table></div><div class="row" style="margin-top:20px"><button class="btn p" id="rSend">Send request</button><button class="btn" id="rPrint">Print pull list</button><button class="btn" id="rCopy">Copy pull list</button></div><p style="margin-top:12px;font-size:16px">Logistics Warehouse confirms the date or suggests another one. You will see it below.</p></div></div>
 <div class="band"><h2 style="margin-bottom:16px">Requests</h2><div id="reqs"></div></div>
 </section>
 
@@ -151,6 +163,11 @@ table{border-collapse:collapse;width:100%;font-size:16px}th{background:var(--nav
 <div class="b"><form id="loginForm"><h2>Sign in</h2><input class="pm-user" type="text" name="username" autocomplete="username" tabindex="-1" aria-hidden="true"><label for="pin" style="display:block;margin-top:18px;font-weight:600">6-digit PIN</label><input class="in" id="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8"><button class="btn p" id="loginBtn">Sign in</button><p class="msg" id="loginMsg" role="alert"></p></form></div></main>
 <div class="vbar" id="voiceBar" hidden role="status"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i><div><strong id="vbTitle"></strong><span id="vbText"></span></div><button type="button" class="btn" id="vbStop"></button></div>
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div><h2 id="modalTitle"></h2><div class="mb" id="modalBody"></div><div class="row" id="modalFoot"></div></div></div>
+<style>
+#printArea{display:none}@media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important;color:#000;font:10.5pt/1.3 Arial,Helvetica,sans-serif}@page{size:letter;margin:.45in}
+#printArea h1{font:700 19pt/1.1 Arial,Helvetica,sans-serif}#printArea .ph{display:flex;justify-content:space-between;gap:20px;border-bottom:3px solid #000;padding-bottom:8px;margin-bottom:9px}#printArea .ph div:last-child{text-align:right}#printArea table{font-size:9.5pt;margin-top:9px}#printArea th{background:#fff;color:#000;border:1px solid #000;padding:4px 6px;font-weight:700}#printArea td{border:1px solid #777;padding:4px 6px}#printArea tr{break-inside:avoid}#printArea thead{display:table-header-group}#printArea .info td{width:16.6%}#printArea .info b{display:block;font-size:8pt}#printArea .bk{width:24px}#printArea .bay{font-weight:700;white-space:nowrap}#printArea .tot td{font-weight:700;border-top:2px solid #000}#printArea h2{font:700 12pt Arial,Helvetica,sans-serif;margin-top:14px}#printArea .sg{display:flex;gap:26px;margin-top:26px;break-inside:avoid}#printArea .sg span{flex:1;border-top:1px solid #000;padding-top:3px;font-size:9pt}#printArea .keep{break-inside:avoid}}
+</style>
+<div id="printArea" aria-hidden="true"></div>
 <div class="toast" id="toast" hidden role="status"></div>
 <script src="config.js"></script>
 <script src="brain.js"></script>

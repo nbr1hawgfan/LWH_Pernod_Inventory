@@ -63,7 +63,7 @@
     const names = raw.names, it = new Map();
     const item = (i) => { let v = it.get(i); if (!v) { const d = names[i] || i, k = kindOf(i); it.set(i, (v = { i, d: d === i ? "No description yet" : d, k, b: brandOf(d) })); } return v; };
     const inv = raw.inv.map((r) => { const m = item(r[1]); return { id: r[0], i: r[1], d: m.d, k: m.k, b: m.b, lot: r[2], q: Number(r[3]), bay: r[4], rec: r[5], rc: r[6], ref: r[7], from: who(r[8]), age: days(r[5], day) }; });
-    const tx = raw.tx.map((r) => { const m = item(r[3]); return { t: r[0], out: r[1] === "O", id: r[2], i: r[3], d: m.d, k: m.k, b: m.b, lot: r[4], q: Number(r[5]), rc: r[6], ref: r[7] }; });
+    const tx = raw.tx.map((r) => { const m = item(r[3]); return { t: r[0], out: r[1] === "O", id: r[2], i: r[3], d: m.d, k: m.k, b: m.b, lot: r[4], q: Number(r[5]), rc: r[6], ref: r[7], made: r[8] || "", bay: r[9] || "" }; });
     const loads = [...group(tx, (x) => x.rc)].map(([rc, a]) => {
       const l = raw.loads[rc] || [], out = a[0].out;
       return { rc, t: a[0].t, out, ref: a[0].ref, rows: a, n: a.length, from: out ? "6th Street" : who(l[0]), to: out ? PLANT : "6th Street", car: l[2] || "", trailer: l[3] || "", seal: l[4] || "" };
@@ -105,7 +105,7 @@
 
   function ids(raw, B) {
     /* spoken numbers arrive in pieces ("lot 061 42") and without the zero in front */
-    raw = String(raw).replace(/\b(lot|trailer|seal|load|reference|receipt|pallet|item|container)(?: number)?\s+((?:[a-z]\s*)?\d[\d\s-]*\d)\b/gi, (m, a, n) => a + " " + n.replace(/\s+/g, "")).replace(/\bbay (?:number )?(\d{1,3})\b/gi, (m, n) => "bay XLR" + n.padStart(3, "0"));
+    raw = String(raw).replace(/\b(lot|trailer|seal|load|reference|receipt|pallet|item|container)(?: number)?\s+((?:[a-z]\s*)?\d[\d\s-]*\d)\b/gi, (m, a, n) => a + " " + n.replace(/\s+/g, "")).replace(/\b(lat|lott)(?=\s+\w*\d)/gi, "lot").replace(/\bbay (?:number )?(\d{1,3})\b/gi, (m, n) => "bay XLR" + n.padStart(3, "0"));
     const loose = /\blot\b/i.test(raw) ? new Map([...B.inv, ...B.tx].map((r) => [up(r.lot).replace(/^0+/, ""), up(r.lot)])) : new Map();
     const words = raw.split(/[\s,;?!]+/).map((w) => up(w).replace(/^[#(]+|[.)]+$/g, "")).filter((w) => w.length > 2 && /\d/.test(w));
     const all = up(raw), hit = [];

@@ -151,9 +151,57 @@
   /* ---------- loads ---------- */
   const L = { a: "", b: "", dir: "", from: "", q: "", say: "" };
   const loadRow = (l) => { const m = [...new Set(l.rows.map((r) => r.d))]; return `<details class="ld" data-rc="${l.rc}"><summary><b>${short(l.t)}</b><span class="dir ${l.out ? "o" : ""}">${l.out ? "Out" : "In"}</span><span>${esc(l.out ? "To " + l.to : "From " + l.from)}</span><span>${esc(m.slice(0, 2).join(", "))}${m.length > 2 ? ` and ${m.length - 2} more` : ""}</span><b>${pl(l.n, "pallet")}</b></summary><div class="in2"></div></details>`; };
+  /* every pallet on a load, with its bay; the same rows feed the screen, the packing list and Excel */
+  const SORT = { bay: ["Bay", (r) => (r.bay || "~") + "|" + r.i + "|" + r.lot], item: ["Item and lot", (r) => r.i + "|" + r.lot + "|" + r.bay], lot: ["Lot", (r) => r.lot + "|" + r.i + "|" + r.bay], id: ["Control #", (r) => String(r.id).padStart(12, "0")] };
+  let sortBy = "bay";
+  const sorted = (rows) => rows.slice().sort((x, y) => { const p = SORT[sortBy][1](x), q = SORT[sortBy][1](y); return p < q ? -1 : p > q ? 1 : x.id - y.id; });
+  const bayWord = (l) => (l.out ? "Pulled from bay" : "Bay"), bayOf = (r) => r.bay || "Not recorded";
+  const carrier = (l) => (l.car === "LWH" ? "Logistics Warehouse" : l.car);
   function loadDet(d) {
-    const l = B.loads.find((x) => String(x.rc) === d.dataset.rc), f = [["Date", fd(l.t)], ["Reference", l.ref], ["Carrier", l.car === "LWH" ? "Logistics Warehouse" : l.car], ["Trailer", l.trailer], ["Seal", l.seal], ["Receipt", l.rc], ["Total", qtyText(l.rows)]].filter((x) => x[1]);
-    d.lastElementChild.innerHTML = `<dl>${f.map((x) => `<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join("")}</dl><div class="scroll"><table class="stack">${table([{ t: "Item" }, { t: "Description" }, { t: "Lot" }, { t: "Pallets", r: 1 }, { t: "Quantity", r: 1 }], [...group(l.rows, (r) => r.i + "|" + r.lot).values()].map((a) => [esc(a[0].i), `<b>${esc(a[0].d)}</b>`, esc(a[0].lot), nf(a.length), qtyText(a)]))}</table></div>`;
+    const l = B.loads.find((x) => String(x.rc) === d.dataset.rc), f = [["Date", fd(l.t)], ["Reference", l.ref], ["Carrier", carrier(l)], ["Trailer", l.trailer], ["Seal", l.seal], ["Receipt", l.rc], ["Total", `${pl(l.n, "pallet")}${qtyText(l.rows) ? ", " + qtyText(l.rows) : ""}`]].filter((x) => x[1]);
+    d.lastElementChild.innerHTML = `<dl>${f.map((x) => `<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join("")}</dl><div class="bar"><button class="btn p" data-pk="${l.rc}">Print packing list</button><button class="btn" data-px="${l.rc}">Export to Excel</button><label>Sort by <select class="in" data-ps>${Object.entries(SORT).map(([k, v]) => `<option value="${k}" ${k === sortBy ? "selected" : ""}>${v[0]}</option>`).join("")}</select></label></div><div class="scroll"><table class="stack">${table([{ t: bayWord(l) }, { t: "Control #" }, { t: "Item" }, { t: "Description" }, { t: "Lot" }, { t: "Quantity", r: 1 }], sorted(l.rows).map((r) => [`<b>${esc(bayOf(r))}</b>`, r.id, esc(r.i), esc(r.d), esc(r.lot), unitQ(r)]))}</table></div>`;
+  }
+  const bySum = (rows) => [...group(rows, (r) => r.i + "|" + r.lot).values()].sort((a, b) => (a[0].i + a[0].lot < b[0].i + b[0].lot ? -1 : 1));
+  function printOut(title, html) {
+    const a = $("printArea"), old = document.title; a.innerHTML = html; document.title = title;
+    const done = () => { removeEventListener("afterprint", done); document.title = old; a.innerHTML = ""; }; addEventListener("afterprint", done); setTimeout(() => print(), 60);
+  }
+  const pTable = (bay, rows) => `<table><thead><tr><th class="bk"></th><th>${bay}</th><th>Control #</th><th>Item</th><th>Description</th><th>Lot</th><th class="r">Quantity</th></tr></thead><tbody>${rows.map((r) => `<tr><td></td><td class="bay">${esc(r.bay || "")}</td><td>${r.id}</td><td>${esc(r.i)}</td><td>${esc(r.d)}</td><td>${esc(r.lot)}</td><td class="r">${unitQ(r)}</td></tr>`).join("")}<tr class="tot"><td colspan="6">${pl(rows.length, "pallet")}</td><td class="r">${qtyText(rows).replace(/, | and /g, "<br>")}</td></tr></tbody></table>`;
+  const pSum = (rows) => { const g = bySum(rows); return g.length < 2 ? "" : `<div class="keep"><h2>By item and lot</h2><table><thead><tr><th>Item</th><th>Description</th><th>Lot</th><th class="r">Pallets</th><th class="r">Quantity</th></tr></thead><tbody>${g.map((a) => `<tr><td>${esc(a[0].i)}</td><td>${esc(a[0].d)}</td><td>${esc(a[0].lot)}</td><td class="r">${a.length}</td><td class="r">${qtyText(a)}</td></tr>`).join("")}</tbody></table></div>`; };
+  function packing(rc) {
+    const l = B.loads.find((x) => String(x.rc) === String(rc)), c = (t, v) => `<td><b>${t}</b>${esc(v || "Not recorded")}</td>`;
+    printOut(`Packing list ${l.ref || l.rc}`, `<div class="ph"><div><h1>Packing list</h1>Pernod Ricard, stored at Logistics Warehouse, Inc.</div><div><strong>${esc(l.ref || l.rc)}</strong><br>${fd(l.t)}, ${l.out ? "outbound" : "inbound"}</div></div>
+      <table class="info"><tr>${c("Carrier", carrier(l))}${c("Trailer", l.trailer)}${c("Seal", l.seal)}${c("Receipt", String(l.rc))}${c("From", l.from)}${c("To", l.to)}</tr></table>${pTable(l.out ? "From bay" : "Bay", sorted(l.rows))}${pSum(l.rows)}<div class="sg"><span>Checked by</span><span>Date and time</span></div>`);
+  }
+  function packXl(rc) {
+    if (!window.XLSX) return toast("The Excel tool is still loading. Try again in a moment.");
+    const l = B.loads.find((x) => String(x.rc) === String(rc)), h = [["Packing list", l.ref || l.rc], ["Date", fd(l.t)], ["Direction", l.out ? "Outbound" : "Inbound"], ["From", l.from], ["To", l.to], ["Carrier", carrier(l)], ["Trailer", l.trailer], ["Seal", l.seal], ["Receipt", l.rc], []];
+    const ws = XLSX.utils.aoa_to_sheet([...h, [bayWord(l), "Control #", "Item", "Description", "Lot", "Quantity", "Unit"], ...sorted(l.rows).map((r) => [r.bay, r.id, r.i, r.d, r.lot, r.q, KINDS[r.k].units])]); ws["!cols"] = [16, 22, 16, 44, 14, 12, 12].map((wch) => ({ wch }));
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Packing list"); XLSX.writeFile(wb, `Packing List ${String(l.ref || l.rc).replace(/[^\w.-]+/g, " ").trim()}.xlsx`);
+  }
+  document.addEventListener("change", (e) => { if (!e.target.matches("[data-ps]")) return; sortBy = e.target.value; document.querySelectorAll("details.ld").forEach((d) => { if (d.lastElementChild.innerHTML) loadDet(d); }); });
+
+  /* ---------- calendar: what moved, and when ---------- */
+  const CAL = { mo: 0, sel: "", q: "", dir: "" };
+  const ym = (d) => +d.slice(0, 4) * 12 + +d.slice(5, 7) - 1;
+  function calendar() {
+    const t = norm(CAL.q).split(/\s+/).filter(Boolean), hit = (l) => l.rows.filter((r) => t.every((x) => norm([r.i, r.d, r.b, r.lot, l.ref, l.trailer].join(" ")).includes(x)));
+    const all = B.loads.filter((l) => !CAL.dir || l.out === (CAL.dir === "O")).map((l) => ({ l, n: hit(l).length })).filter((x) => x.n), by = group(all, (x) => x.l.t), due = group(reqs.filter((r) => ["requested", "proposed", "confirmed"].includes(r.status)), (r) => r.need_date);
+    const now = ym(B.day), last = Math.max(now, ...[...due.keys()].map(ym)), first = ym(B.first); CAL.mo = Math.min(last, Math.max(Math.min(first + 2, last), CAL.mo || now));
+    if (!by.has(CAL.sel) && !due.has(CAL.sel)) CAL.sel = all.length ? all[0].l.t : "";
+    $("calDir").innerHTML = [["", "In and out"], ["I", "In only"], ["O", "Out only"]].map(([k, n]) => `<button data-cd="${k}" class="${k === CAL.dir ? "on" : ""}">${n}</button>`).join("");
+    $("mPrev").disabled = CAL.mo - 2 <= first; $("mNext").disabled = CAL.mo >= last;
+    $("months").innerHTML = [2, 1, 0].map((k) => {
+      const m = CAL.mo - k, y = Math.floor(m / 12), mm = m % 12, pre = `${y}-${String(mm + 1).padStart(2, "0")}-`, len = new Date(y, mm + 1, 0).getDate(), mine = all.filter((x) => x.l.t.startsWith(pre)), sm = (o) => sum(mine.filter((x) => x.l.out === o), (x) => x.n);
+      let h = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((x) => `<div class="d">${x}</div>`).join("") + "<div></div>".repeat(new Date(y, mm, 1).getDay());
+      for (let i = 1; i <= len; i++) {
+        const s = pre + String(i).padStart(2, "0"), a = by.get(s) || [], I = sum(a.filter((x) => !x.l.out), (x) => x.n), O = sum(a.filter((x) => x.l.out), (x) => x.n), q = due.has(s), w = s === B.day ? "now" : "";
+        h += I || O || q ? `<button data-cal="${s}" class="${w} ${s === CAL.sel ? "sel" : ""}" aria-label="${fd(s, { weekday: "long", month: "long", day: "numeric" })}: ${I} in, ${O} out${q ? ", requested load due" : ""}"><span>${i}</span>${I ? `<b>${I}</b>` : ""}${O ? `<b class="o">${O}</b>` : ""}${q ? '<b class="q">Due</b>' : ""}</button>` : `<div class="x ${w}"><span>${i}</span></div>`;
+      }
+      return `<div><h3>${new Date(y, mm, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" })}<span>${mine.length ? `${nf(sm(false))} in, ${nf(sm(true))} out` : ""}</span></h3><div class="cal">${h}</div></div>`;
+    }).join("");
+    const a = by.get(CAL.sel) || [], d = due.get(CAL.sel) || [];
+    $("dayBox").innerHTML = !CAL.sel ? `<p class="sum">Nothing matches since ${fd(B.first)}.</p>` : `<h2 style="margin-bottom:6px">${fd(CAL.sel, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}</h2><p class="sum">${a.length ? `${pl(a.length, "load")}, ${pl(sum(a, (x) => x.n), CAL.q ? "matching pallet" : "pallet")}. Select a load for its pallets and packing list.` : ""}</p>${d.map((r) => `<p class="sum">Request #${r.id} is due: ${pl(sum(r.lines, (x) => x.n), "pallet")}, ${ST[r.status].toLowerCase()}. <a href="#request" style="color:var(--navy)">See requests</a></p>`).join("")}${a.map((x) => loadRow(x.l)).join("")}`;
   }
   function loads() {
     const t = norm(L.q).split(/\s+/).filter(Boolean), a = B.loads.filter((l) => (!L.a || (l.t >= L.a && l.t <= L.b)) && (!L.dir || l.out === (L.dir === "O")) && (!L.from || l.from === L.from) && t.every((x) => norm([l.ref, l.rc, l.from, l.to, l.car, l.trailer, l.seal, ...l.rows.flatMap((r) => [r.i, r.d, r.lot, r.b])].join(" ")).includes(x)));
@@ -161,7 +209,7 @@
     $("loadChips").innerHTML = ch.map((c) => `<button class="${c[1] ? "on" : ""}" data-lc="${c[2]}">${c[0]}</button>`).join("") + (L.from ? `<button class="on" data-lc="from">From ${esc(L.from)}, clear</button>` : "") + (L.say ? `<button class="on" data-lc="all">${esc(L.say)}, clear</button>` : "");
     const p = (o) => sum(a.filter((l) => l.out === o), (l) => l.n);
     $("loadSum").textContent = `${pl(a.length, "load")}: ${nf(p(false))} pallets in, ${nf(p(true))} out`;
-    $("loadList").innerHTML = a.map(loadRow).join("") || "<p>No loads match. Clear a filter to see more.</p>"; $("loadsNote").textContent = `Loads from ${fd(B.first)} on. Select one for trailer, seal and lots.`;
+    $("loadList").innerHTML = a.map(loadRow).join("") || "<p>No loads match. Clear a filter to see more.</p>"; $("loadsNote").textContent = `Loads from ${fd(B.first)} on. Select one for every pallet and a packing list.`;
   }
   const setLoads = (o) => { Object.assign(L, { a: "", b: "", dir: "", from: "", q: "", say: "" }, o); $("lq").value = L.q; loads(); go("loads"); };
 
@@ -199,7 +247,7 @@
   }
 
   /* ---------- pages and clicks ---------- */
-  const PG = ["home", "ask", "inventory", "products", "loads", "request", "bays", "users"];
+  const PG = ["home", "ask", "inventory", "products", "loads", "calendar", "request", "bays", "users"];
   function show() { if (!B) return; const p = PG.includes(location.hash.slice(1)) && (location.hash !== "#users" || S.role === "admin") ? location.hash.slice(1) : "home"; if (p === "users") window.Users.show(); PG.forEach((x) => ($("p-" + x).hidden = x !== p)); document.querySelectorAll("nav a").forEach((a) => { const on = a.hash === "#" + p; a.classList.toggle("on", on); if (on) { a.setAttribute("aria-current", "page"); const n = a.parentElement; n.scrollLeft = a.offsetLeft - n.offsetLeft - 60; } else a.removeAttribute("aria-current"); }); scrollTo(0, 0); if (p === "home") flow(); }
   const go = (p) => { if (location.hash === "#" + p) show(); else location.hash = p; };
   addEventListener("hashchange", show);
@@ -209,11 +257,15 @@
   $("csv").onclick = excel;
   $("lq").oninput = (e) => { L.q = e.target.value; loads(); }; $("rItem").onchange = have; $("rAdd").onclick = () => addReq($("rItem").value); $("bayB").onchange = (e) => { bb = e.target.value; bays(); };
   $("rLines").onchange = (e) => { if (e.target.dataset.ln) setN(+e.target.dataset.ln, +e.target.value); };
+  $("rPrint").onclick = () => { if (!R.length) return toast("Add a product to the load first."); const rows = R.flatMap((x) => byItem.get(x.i).slice(0, x.n)).sort((x, y) => (x.bay < y.bay ? -1 : x.bay > y.bay ? 1 : x.id - y.id)); printOut("Pull list", `<div class="ph"><div><h1>Pull list</h1>Pernod Ricard, stored at Logistics Warehouse, Inc.</div><div><strong>Needed ${$("rDate").value ? fd($("rDate").value) : "date open"}</strong><br>Oldest pallets first, in bay order</div></div>${$("rNote").value ? `<p>Note: ${esc($("rNote").value)}</p>` : ""}${pTable("Bay", rows)}${pSum(rows)}<div class="sg"><span>Pulled by</span><span>Date and time</span></div>`); };
+  $("cq").oninput = (e) => { CAL.q = e.target.value; CAL.mo = 0; CAL.sel = ""; calendar(); if (CAL.sel) { if (ym(B.day) - ym(CAL.sel) > 2) { CAL.mo = ym(CAL.sel); calendar(); } } };
+  $("mPrev").onclick = () => { CAL.mo--; calendar(); }; $("mNext").onclick = () => { CAL.mo++; calendar(); };
   $("rCopy").onclick = (e) => copy(`Load request to the ${PLANT}\nNeeded: ${$("rDate").value ? fd($("rDate").value) : "date open"}${$("rNote").value ? "\nNote: " + $("rNote").value : ""}\n\n${R.map((x) => { const a = byItem.get(x.i); return `${x.n} pallets  ${a[0].d} (${x.i}), ${qtyText(a.slice(0, x.n))}`; }).join("\n")}\n\nPull, oldest first:\n${pulls().map(({ r, a }) => `${r.bay}  lot ${r.lot}  ${pl(a.length, "pallet")}  ${r.d}`).join("\n")}`, e.target);
   document.addEventListener("toggle", (e) => { const d = e.target; if (!d.open || d.lastElementChild.innerHTML) return; if (d.matches(".prod")) lots(d); if (d.matches(".ld")) loadDet(d); }, true);
   document.addEventListener("click", (e) => {
     const t = e.target.closest("button,[data-loads]"); if (!t) return; const d = t.dataset;
     if (d.ask) ask(d.ask); else if (t.id === "seeInv") setInv({ set: keep[0].inv });
+    else if (d.pk) packing(d.pk); else if (d.px) packXl(d.px); else if ("cd" in d) { CAL.dir = d.cd; calendar(); } else if (d.cal) { CAL.sel = d.cal; calendar(); $("dayBox").scrollIntoView({ block: "nearest" }); }
     else if (d.kind) setInv({ k: d.kind }); else if (d.brand) { pb = d.brand; products(); go("products"); } else if ("pb" in d) { pb = d.pb; products(); }
     else if (d.age) setInv({ a: d.age }); else if (d.week) { const [a, b] = d.week.split("|"); setLoads({ a, b, say: `Week of ${short(a)}` }); }
     else if (d.loads) setLoads(d.loads === "out" ? { dir: "O" } : { dir: "I", from: d.loads });
@@ -232,7 +284,7 @@
     const row = (r) => { const b = [], n = sum(r.lines, (l) => l.n), add = (t, a, c) => b.push(`<button class="btn small ${c || ""}" data-ra="${a}" data-id="${r.id}">${t}</button>`);
       if (lwh && r.status !== "done" && r.status !== "cancelled") { if (r.status !== "confirmed") add("Confirm", "confirm", "p"); add("Suggest another date", "propose"); if (r.status === "confirmed") add("Mark delivered", "done", "p"); }
       if (!lwh && r.status === "proposed") add(`Accept ${short(r.proposed_date)}`, "accept", "p"); if (open.includes(r)) add("Cancel", "cancel");
-      return `<div class="rq"><div><b>#${r.id}, ${fd(r.need_date, { weekday: "short", month: "short", day: "numeric" })}</b><em class="${r.status === "confirmed" || r.status === "done" ? "w" : ""}">${ST[r.status]}${r.status === "proposed" ? ": " + short(r.proposed_date) : ""}</em><p style="margin-top:8px"><strong>${pl(n, "pallet")}:</strong> ${r.lines.map((l) => `${l.n} ${esc(l.d || l.i)}`).join(", ")}</p>${r.note ? `<p>Note: ${esc(r.note)}</p>` : ""}${r.lwh_note ? `<p>Logistics Warehouse: ${esc(r.lwh_note)}</p>` : ""}<p style="font-size:15px">Asked by ${esc(r.created_by)}, ${fmtStamp(r.created_at)}</p></div><div class="row">${b.join("")}</div></div>`; };
+      return `<div class="rq"><div><b>#${r.id}, ${fd(r.need_date, { weekday: "short", month: "short", day: "numeric" })}</b> <em class="${r.status === "confirmed" || r.status === "done" ? "w" : ""}">${ST[r.status]}${r.status === "proposed" ? ": " + short(r.proposed_date) : ""}</em><p style="margin-top:8px"><strong>${pl(n, "pallet")}:</strong> ${r.lines.map((l) => `${l.n} ${esc(l.d || l.i)}`).join(", ")}</p>${r.note ? `<p>Note: ${esc(r.note)}</p>` : ""}${r.lwh_note ? `<p>Logistics Warehouse: ${esc(r.lwh_note)}</p>` : ""}<p style="font-size:15px">Asked by ${esc(r.created_by)}, ${fmtStamp(r.created_at)}</p></div><div class="row">${b.join("")}</div></div>`; };
     $("reqs").innerHTML = (open.map(row).join("") || "<p>No open requests.</p>") + (old.length ? `<h3 style="margin:28px 0 12px">Last 60 days</h3>${old.map(row).join("")}` : "");
   }
   let sending = false;
@@ -255,12 +307,12 @@
     try {
       const token = S.token, d = await app("data"); if (token !== S.token) return; at = Date.now(); S.role = d.role; reqs = d.requests; delete d.requests; const sig = JSON.stringify(d);
       const st = fmtStamp(d.synced); $("foot").textContent = `Stored by Logistics Warehouse, Inc., Fort Smith, Arkansas. Inventory as of ${st}.`;
-      requests(); if (sig === last) return; last = sig;
+      requests(); if (sig === last) { if (B && !document.querySelector("#dayBox details[open]")) calendar(); return; } last = sig;
       const typing = quiet && document.activeElement && /^(rItem|bayB|fk|fa|rDate|ln\d+)$/.test(document.activeElement.id); if (typing) { last = ""; return; }   // don't pull a list out from under someone
       const opened = [...document.querySelectorAll("details[open]")].map((x) => x.dataset.rc || x.dataset.item);
       B = Brain.build(d); index(); if (F.set) { const ids = new Set(F.set.map((r) => r.id)); F.set = B.inv.filter((r) => ids.has(r.id)); }
-      items(); bayList(); examples(); home(); inventory(); products(); loads(); request(); bays();
-      document.querySelectorAll("#prods details, #loadList details").forEach((x) => { if (opened.includes(x.dataset.rc || x.dataset.item)) x.open = true; });
+      items(); bayList(); examples(); home(); inventory(); products(); loads(); request(); bays(); calendar();
+      document.querySelectorAll("#prods details, #loadList details, #dayBox details").forEach((x) => { if (opened.includes(x.dataset.rc || x.dataset.item)) x.open = true; });
     } catch (e) { if (!quiet || !B) { if (!B && e.message !== "SESSION_EXPIRED") $("h1").textContent = "The inventory did not load. Refresh the page to try again."; fail(e); } }
     finally { busyL = false; }
   }

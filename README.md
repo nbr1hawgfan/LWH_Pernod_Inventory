@@ -10,9 +10,11 @@ Live at https://nbr1hawgfan.github.io/LWH_Pernod_Inventory/ . **This repo is pub
 | Ask | Plain questions, typed or spoken ("Hey Logistics"). No AI service: `brain.js` matches words it knows. Speak and Talk back use the browser |
 | Inventory | Every pallet, search and filters, Excel export |
 | Products | Items and lots, oldest first |
-| Loads | In and out with carrier, trailer, seal and lots |
+| Loads | In and out with carrier, trailer, seal and every pallet with its bay. Prints a packing list sorted by bay, item, lot or Control # |
+| Calendar | Pallets in and out by day, requested loads due, loads for the day |
 | Request a load | Plant picks pallets and a date; LWH confirms or suggests another date. Oldest pallets are listed to pull |
 | Bays | Pallets per bay |
+| Tools (`tools.html`) | The Warehouse Toolkit calculators, forklift inspection, trailer planner, plus a Spirits Calculator. No inventory on that page |
 | Users | Admins: add people, roles, PINs, recent activity (includes every question asked) |
 
 ## Item types (front of the item number, `kindOf` in `brain.js`)
@@ -29,10 +31,12 @@ Brands come from words in the item description (`BRANDS`). Add a new brand there
 | In / out history | `cust_unit_events`, kept past the WMS export's 90 days (`features.unit_history`) |
 
 Inventory follows the normal LWH Companion sync. The app checks for changes every 3 minutes while it is open.
+Bays: the WMS export drops a pallet's bay when it ships, so `pernod_bays_refresh()` (every 10 minutes) keeps the last bay in `cust_pallet_bays`. Loads shipped before 2026-12-29 have no bay.
 Trailer and seal come from `load_details`, which only keeps recent loads.
 
 ## Changing it
 Raise the version in `sw.js` with every change, then push to `main`. To use pernod.logisticswarehouse.net: add the DNS record and `CNAME` file, and add the address to `ALLOWED_ORIGINS` in `customer-app-v3`.
 
 ## Version
+1.1.0 (2026-12-29): every pallet on a load with its bay, printable packing list and pull list, Calendar, Warehouse Tools.
 1.0.0 (2026-12-29): first version.
