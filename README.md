@@ -1,7 +1,7 @@
 # Pernod Ricard Inventory (LWH)
 
 PIN-protected inventory app for Pernod Ricard's Fort Smith plant, WMS customer code **HIRFO**, stored at 6th Street (WHSE41).
-Live at https://nbr1hawgfan.github.io/LWH_Pernod_Inventory/ . **This repo is public: never put inventory, lots, PINs or keys in it.** All data comes from the server after sign-in.
+Live at https://pernod.logisticswarehouse.net (GitHub Pages custom domain, DNS in Squarespace). **This repo is public: never put inventory, lots, PINs or keys in it.** All data comes from the server after sign-in.
 
 ## Pages
 | Page | What it does |
@@ -25,7 +25,7 @@ Brands come from words in the item description (`BRANDS`). Add a new brand there
 | Piece | Where |
 |---|---|
 | This app | GitHub Pages |
-| Sign-in, users | `customer-app-v3` edge function (shared with CFMOTO, Nissan, Carswell; unchanged) |
+| Sign-in, users | `pernod-app` passes these to `customer-app-v3` (shared with CFMOTO, Nissan, Carswell; unchanged) |
 | Data, load requests | `pernod-app` edge function (`supabase/functions/pernod-app`) -> `pernod_app_data()` |
 | Load requests | table `cust_load_requests` |
 | In / out history | `cust_unit_events`, kept past the WMS export's 90 days (`features.unit_history`) |
@@ -35,8 +35,9 @@ Bays: the WMS export drops a pallet's bay when it ships, so `pernod_bays_refresh
 Trailer and seal come from `load_details`, which only keeps recent loads.
 
 ## Changing it
-Raise the version in `sw.js` with every change, then push to `main`. To use pernod.logisticswarehouse.net: add the DNS record and `CNAME` file, and add the address to `ALLOWED_ORIGINS` in `customer-app-v3`.
+Raise the version in `sw.js` with every change, then push to `main`. A new web address has to be added to `ALLOWED` in `pernod-app`.
 
 ## Version
+1.1.1 (2026-12-29): works at pernod.logisticswarehouse.net; all calls go through `pernod-app`.
 1.1.0 (2026-12-29): every pallet on a load with its bay, printable packing list and pull list, Calendar, Warehouse Tools.
 1.0.0 (2026-12-29): first version.

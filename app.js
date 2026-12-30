@@ -16,7 +16,7 @@
     if (!r.ok) throw new Error(d.error || "Something went wrong. Please try again.");
     return d;
   }
-  const api = (action, more) => post(C.auth, action, more), app = (action, more) => post(C.api, action, more);
+  const api = (action, more) => post(C.api, action, more), app = (action, more) => post(C.api, action, more);
 
   /* ---------- messages and dialogs ---------- */
   let tt; const toast = (m, ms) => { $("toast").textContent = m; $("toast").hidden = false; clearTimeout(tt); tt = setTimeout(() => ($("toast").hidden = true), ms || 4000); };

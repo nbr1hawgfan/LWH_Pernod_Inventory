@@ -1,5 +1,7 @@
-/* PERNOD APP - data and load requests for the Pernod Ricard inventory app.
-   Sign-in, sign-out and users stay on customer-app-v3; this uses the same sessions and only ever serves HIRFO.
+/* PERNOD APP - the only server address the Pernod Ricard inventory app calls. It only ever serves HIRFO.
+   Sign-in, sign-out and users are passed on to customer-app-v3, which owns PINs and sessions, so that shared
+   function doesn't need this app's web address in its list.
+     login { pin }, logout, users, user_add, user_update, user_pin   see customer-app-v3
    POST JSON { action, token, ... }
      data       pallets on hand, saved in / out history, load details, load requests
      note       { kind: ask|voice|miss, what }  keeps the question under the person's name (Users > Recent activity)
@@ -31,6 +33,13 @@ async function session(token: string): Promise<Session | null> {
   const u = (data as any)?.cust_app_users;
   if (!data || !u?.active || data.customer_code !== C || u.customer_code !== C || new Date(data.expires_at) < new Date()) return null;
   return { name: u.name, role: u.role };
+}
+/* sign-in and users: handed to customer-app-v3 from here, always as HIRFO */
+const AUTH = ["login", "logout", "users", "user_add", "user_update", "user_pin"];
+// deno-lint-ignore no-explicit-any
+async function auth(b: any, origin: string | null) {
+  const r = await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/customer-app-v3`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...b, customer: C }) });
+  return reply(await r.json().catch(() => ({ error: "Something went wrong. Please try again." })), r.status, origin);
 }
 const text = (v: unknown, max: number) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
 const log = (name: string, action: string) => db.from("cust_app_access_log").insert({ customer_code: C, user_name: name, action: action.slice(0, 300) });
@@ -96,9 +105,12 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return reply({ ok: true }, 200, origin);
   if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405, origin);
   try {
-    const b = await req.json().catch(() => ({})), s = await session(String(b.token ?? ""));
+    const b = await req.json().catch(() => ({})), a = String(b.action ?? "");
+    if (a === "login") return await auth(b, origin);
+    const s = await session(String(b.token ?? ""));
     if (!s) return reply({ error: "SESSION_EXPIRED" }, 401, origin);
-    switch (String(b.action ?? "")) {
+    if (AUTH.includes(a)) return await auth(b, origin);
+    switch (a) {
       case "data": { const { data, error } = await db.rpc("pernod_app_data"); if (error) throw error; return reply({ ...data, role: s.role }, 200, origin); }
       case "note": await log(s.name, `${b.kind === "voice" ? "Asked by voice" : b.kind === "miss" ? "Asked (no answer)" : "Asked"}: ${text(b.what, 200)}`); return reply({ ok: true }, 200, origin);
       case "req_save": return reply(await save(b, s), 200, origin);
